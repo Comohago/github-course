@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Suivez vos recettes et vos dépenses mois par mois avec Bucks to Bar."
+    />
+    <title>Bucks to Bar — Budget annuel</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script
+      src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"
+      defer
+    ></script>
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="page-header">
+        <a class="brand" href="./" aria-label="Bucks to Bar, accueil">
+          <span class="brand-mark" aria-hidden="true">B</span>
+          <span>Bucks <span class="brand-accent">to</span> Bar</span>
+        </a>
+        <p class="page-kicker">Votre année, en clair</p>
+        <h1>Suivez votre budget</h1>
+        <p class="page-description">
+          Saisissez vos recettes et vos dépenses, puis visualisez leur évolution
+          sur l’année.
+        </p>
+      </header>
+
+      <section class="dashboard" aria-label="Tableau de bord budgétaire">
+        <div class="summary-grid" aria-label="Totaux annuels">
+          <article class="summary-card income-card">
+            <p class="summary-label">Total des recettes</p>
+            <p class="summary-value" id="income-total">0,00&nbsp;€</p>
+            <span class="summary-caption">sur l’année</span>
+          </article>
+          <article class="summary-card expense-card">
+            <p class="summary-label">Total des dépenses</p>
+            <p class="summary-value" id="expense-total">0,00&nbsp;€</p>
+            <span class="summary-caption">sur l’année</span>
+          </article>
+          <article class="summary-card balance-card">
+            <p class="summary-label">Solde annuel</p>
+            <p class="summary-value" id="balance-total">0,00&nbsp;€</p>
+            <span class="summary-caption">recettes moins dépenses</span>
+          </article>
+        </div>
+
+        <div class="workspace">
+          <div class="tabs" role="tablist" aria-label="Affichage du budget">
+            <button
+              class="tab-button is-active"
+              id="data-tab"
+              type="button"
+              role="tab"
+              aria-selected="true"
+              aria-controls="data-panel"
+              tabindex="0"
+            >
+              <span class="tab-icon" aria-hidden="true">↗</span>
+              Données
+            </button>
+            <button
+              class="tab-button"
+              id="chart-tab"
+              type="button"
+              role="tab"
+              aria-selected="false"
+              aria-controls="chart-panel"
+              tabindex="-1"
+            >
+              <span class="tab-icon" aria-hidden="true">▥</span>
+              Graphique
+            </button>
+          </div>
+
+          <section
+            class="tab-panel"
+            id="data-panel"
+            role="tabpanel"
+            aria-labelledby="data-tab"
+            tabindex="0"
+          >
+            <div class="panel-heading">
+              <div>
+                <p class="section-eyebrow">Janvier — décembre</p>
+                <h2>Vos mouvements</h2>
+              </div>
+              <span class="currency-badge">EUR&nbsp; €</span>
+            </div>
+            <p class="panel-help" id="amount-help">
+              Montants positifs uniquement. La virgule ou le point peut servir
+              de séparateur décimal.
+            </p>
+            <p class="form-message" id="form-message" role="status" aria-live="polite"></p>
+
+            <div class="table-scroll">
+              <table class="budget-table">
+                <caption class="visually-hidden">
+                  Saisissez les recettes et les dépenses pour chaque mois de l’année.
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Mois</th>
+                    <th scope="col">
+                      <span class="column-heading income-heading">Recettes</span>
+                    </th>
+                    <th scope="col">
+                      <span class="column-heading expense-heading">Dépenses</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">Janvier</th>
+                    <td><label class="visually-hidden" for="income-0">Recettes — janvier, en euros</label><input id="income-0" class="amount-input" data-kind="income" data-month="0" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-describedby="amount-help error-0" /><span class="field-error" id="error-0"></span></td>
+                    <td><label class="visually-hidden" for="expense-0">Dépenses — janvier, en euros</label><input id="expense-0" class="amount-input" data-kind="expense" data-month="0" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-describedby="amount-help error-0" /></td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Février</th>
+                    <td><label class="visually-hidden" for="income-1">Recettes — février, en euros</label><input id="income-1" class="amount-input" data-kind="income" data-month="1" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-describedby="amount-help error-1" /><span class="field-error" id="error-1"></span></td>
+                    <td><label class="visually-hidden" for="expense-1">Dépenses — février, en euros</label><input id="expense-1" class="amount-input" data-kind="expense" data-month="1" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-describedby="amount-help error-1" /></td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Mars</th>
+                    <td><label class="visually-hidden" for="income-2">Recettes — mars, en euros</label><input id="income-2" class="amount-input" data-kind="income" data-month="2" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-describedby="amount-help error-2" /><span class="field-error" id="error-2"></span></td>
+                    <td><label class="visually-hidden" for="expense-2">Dépenses — mars, en euros</label><input id="expense-2" class="amount-input" data-kind="expense" data-month="2" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-describedby="amount-help error-2" /></td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Avril</th>
+                    <td><label class="visually-hidden" for="income-3">Recettes — avril, en euros</label><input id="income-3" class="amount-input" data-kind="income" data-month="3" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-describedby="amount-help error-3" /><span class="field-error" id="error-3"></span></td>
+                    <td><label class="visually-hidden" for="expense-3">Dépenses — avril, en euros</label><input id="expense-3" class="amount-input" data-kind="expense" data-month="3" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-describedby="amount-help error-3" /></td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Mai</th>
+                    <td><label class="visually-hidden" for="income-4">Recettes — mai, en euros</label><input id="income-4" class="amount-input" data-kind="income" data-month="4" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-describedby="amount-help error-4" /><span class="field-error" id="error-4"></span></td>
+                    <td><label class="visually-hidden" for="expense-4">Dépenses — mai, en euros</label><input id="expense-4" class="amount-input" data-kind="expense" data-month="4" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-describedby="amount-help error-4" /></td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Juin</th>
+                    <td><label class="visually-hidden" for="income-5">Recettes — juin, en euros</label><input id="income-5" class="amount-input" data-kind="income" data-month="5" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-describedby="amount-help error-5" /><span class="field-error" id="error-5"></span></td>
+                    <td><label class="visually-hidden" for="expense-5">Dépenses — juin, en euros</label><input id="expense-5" class="amount-input" data-kind="expense" data-month="5" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-describedby="amount-help error-5" /></td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Juillet</th>
+                    <td><label class="visually-hidden" for="income-6">Recettes — juillet, en euros</label><input id="income-6" class="amount-input" data-kind="income" data-month="6" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-describedby="amount-help error-6" /><span class="field-error" id="error-6"></span></td>
+                    <td><label class="visually-hidden" for="expense-6">Dépenses — juillet, en euros</label><input id="expense-6" class="amount-input" data-kind="expense" data-month="6" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-describedby="amount-help error-6" /></td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Août</th>
+                    <td><label class="visually-hidden" for="income-7">Recettes — août, en euros</label><input id="income-7" class="amount-input" data-kind="income" data-month="7" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-describedby="amount-help error-7" /><span class="field-error" id="error-7"></span></td>
+                    <td><label class="visually-hidden" for="expense-7">Dépenses — août, en euros</label><input id="expense-7" class="amount-input" data-kind="expense" data-month="7" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-describedby="amount-help error-7" /></td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Septembre</th>
+                    <td><label class="visually-hidden" for="income-8">Recettes — septembre, en euros</label><input id="income-8" class="amount-input" data-kind="income" data-month="8" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-describedby="amount-help error-8" /><span class="field-error" id="error-8"></span></td>
+                    <td><label class="visually-hidden" for="expense-8">Dépenses — septembre, en euros</label><input id="expense-8" class="amount-input" data-kind="expense" data-month="8" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-describedby="amount-help error-8" /></td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Octobre</th>
+                    <td><label class="visually-hidden" for="income-9">Recettes — octobre, en euros</label><input id="income-9" class="amount-input" data-kind="income" data-month="9" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-describedby="amount-help error-9" /><span class="field-error" id="error-9"></span></td>
+                    <td><label class="visually-hidden" for="expense-9">Dépenses — octobre, en euros</label><input id="expense-9" class="amount-input" data-kind="expense" data-month="9" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-describedby="amount-help error-9" /></td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Novembre</th>
+                    <td><label class="visually-hidden" for="income-10">Recettes — novembre, en euros</label><input id="income-10" class="amount-input" data-kind="income" data-month="10" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-describedby="amount-help error-10" /><span class="field-error" id="error-10"></span></td>
+                    <td><label class="visually-hidden" for="expense-10">Dépenses — novembre, en euros</label><input id="expense-10" class="amount-input" data-kind="expense" data-month="10" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-describedby="amount-help error-10" /></td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Décembre</th>
+                    <td><label class="visually-hidden" for="income-11">Recettes — décembre, en euros</label><input id="income-11" class="amount-input" data-kind="income" data-month="11" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-describedby="amount-help error-11" /><span class="field-error" id="error-11"></span></td>
+                    <td><label class="visually-hidden" for="expense-11">Dépenses — décembre, en euros</label><input id="expense-11" class="amount-input" data-kind="expense" data-month="11" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-describedby="amount-help error-11" /></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section
+            class="tab-panel chart-panel"
+            id="chart-panel"
+            role="tabpanel"
+            aria-labelledby="chart-tab"
+            tabindex="0"
+            hidden
+          >
+            <div class="panel-heading">
+              <div>
+                <p class="section-eyebrow">Vue annuelle</p>
+                <h2>Recettes &amp; dépenses</h2>
+              </div>
+              <span class="currency-badge">EUR&nbsp; €</span>
+            </div>
+            <p class="chart-description">
+              Comparez les montants saisis pour chaque mois.
+            </p>
+            <p id="chart-message" class="chart-message" role="status"></p>
+            <div class="chart-container" id="chart-container" aria-label="Graphique à barres des recettes et dépenses par mois">
+              <canvas id="budget-chart" role="img" aria-label="Graphique comparant les recettes et les dépenses de janvier à décembre"></canvas>
+            </div>
+          </section>
+        </div>
+        <p class="privacy-note">
+          <span aria-hidden="true">◷</span>
+          Vos données restent dans cette page et ne sont pas sauvegardées.
+        </p>
+      </section>
+      <footer class="page-footer">Bucks to Bar <span>·</span> Un regard clair sur vos finances</footer>
+    </main>
+  </body>
+</html>
