@@ -13,6 +13,11 @@
       src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"
       defer
     ></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"
+      defer
+    ></script>
+    <script src="username-validation.js" defer></script>
     <script src="script.js" defer></script>
   </head>
   <body>
@@ -96,6 +101,45 @@
               de séparateur décimal.
             </p>
             <p class="form-message" id="form-message" role="status" aria-live="polite"></p>
+
+            <div class="data-toolbar">
+              <div class="username-field">
+                <label for="username-input">Username</label>
+                <input
+                  class="username-input"
+                  id="username-input"
+                  name="username"
+                  type="text"
+                  autocomplete="username"
+                  required
+                  aria-describedby="username-help username-error"
+                />
+                <p class="username-help" id="username-help">
+                  Au moins 5 caractères, dont un chiffre et un caractère spécial.
+                </p>
+                <p class="field-error" id="username-error" aria-live="polite"></p>
+              </div>
+              <div class="download-actions">
+                <button
+                  class="action-button"
+                  id="download-button"
+                  type="button"
+                  aria-describedby="download-help download-message"
+                  disabled
+                >
+                  Télécharger le PNG
+                </button>
+                <p class="download-help" id="download-help">
+                  Disponible après validation du username.
+                </p>
+                <p
+                  class="download-message"
+                  id="download-message"
+                  role="status"
+                  aria-live="polite"
+                ></p>
+              </div>
+            </div>
 
             <div class="table-scroll">
               <table class="budget-table">

@@ -21,7 +21,20 @@ const formMessage = document.querySelector("#form-message");
 const chartMessage = document.querySelector("#chart-message");
 const chartCanvas = document.querySelector("#budget-chart");
 const chartTab = document.querySelector("#chart-tab");
+const dataPanel = document.querySelector("#data-panel");
+const usernameInput = document.querySelector("#username-input");
+const usernameError = document.querySelector("#username-error");
+const downloadButton = document.querySelector("#download-button");
+const downloadMessage = document.querySelector("#download-message");
 let budgetChart;
+let usernameHasBeenEdited = false;
+let exportInProgress = false;
+
+const usernameErrorMessages = {
+  length: "Le username doit contenir au moins 5 caractères.",
+  digit: "Le username doit contenir au moins un chiffre.",
+  special: "Le username doit contenir au moins un caractère spécial.",
+};
 
 function parseAmount(value) {
   const trimmedValue = value.trim();
@@ -37,6 +50,86 @@ function parseAmount(value) {
   const amount = Number(trimmedValue.replace(",", "."));
   const cents = Math.round(amount * 100);
   return Number.isFinite(amount) && Number.isSafeInteger(cents) ? cents : null;
+}
+
+function updateUsernameState(showError = usernameHasBeenEdited) {
+  const error = validateUsername(usernameInput.value);
+  const isValid = error === null;
+
+  usernameError.textContent =
+    showError && !isValid ? usernameErrorMessages[error] : "";
+  if (showError && !isValid) {
+    usernameInput.setAttribute("aria-invalid", "true");
+  } else {
+    usernameInput.removeAttribute("aria-invalid");
+  }
+
+  downloadButton.disabled = !isValid || exportInProgress;
+  return isValid;
+}
+
+async function downloadDataPanelAsPng() {
+  if (!updateUsernameState(true)) {
+    usernameInput.focus();
+    return;
+  }
+
+  if (typeof html2canvas !== "function") {
+    downloadMessage.textContent =
+      "L’export PNG est indisponible : la bibliothèque de capture n’a pas pu être chargée.";
+    return;
+  }
+
+  exportInProgress = true;
+  updateUsernameState();
+  downloadMessage.textContent = "Création de l’image PNG…";
+
+  try {
+    const canvas = await html2canvas(dataPanel, {
+      backgroundColor: "#ffffff",
+      scale: Math.min(window.devicePixelRatio || 1, 2),
+      onclone(clonedDocument) {
+        const clonedPanel = clonedDocument.querySelector("#data-panel");
+        const clonedWorkspace = clonedPanel.closest(".workspace");
+        const clonedTableScroll = clonedPanel.querySelector(".table-scroll");
+        const clonedTable = clonedPanel.querySelector(".budget-table");
+        const panelStyle = window.getComputedStyle(dataPanel);
+        const paddingWidth =
+          Number.parseFloat(panelStyle.paddingLeft) +
+          Number.parseFloat(panelStyle.paddingRight);
+        const captureWidth = Math.ceil(
+          Math.max(
+            dataPanel.getBoundingClientRect().width,
+            clonedTable.scrollWidth + paddingWidth + 2,
+          ),
+        );
+
+        clonedWorkspace.style.width = `${captureWidth + 2}px`;
+        clonedWorkspace.style.maxWidth = "none";
+        clonedWorkspace.style.overflow = "visible";
+        clonedPanel.style.width = `${captureWidth}px`;
+        clonedPanel.style.maxWidth = "none";
+        clonedTableScroll.style.width = "max-content";
+        clonedTableScroll.style.maxWidth = "none";
+        clonedTableScroll.style.overflow = "visible";
+        clonedTable.style.width = "max-content";
+        clonedPanel.querySelector("#download-button").disabled = false;
+        clonedPanel.querySelector("#download-message").textContent = "";
+      },
+    });
+    const downloadLink = document.createElement("a");
+    downloadLink.download = "bucks-to-bar-donnees.png";
+    downloadLink.href = canvas.toDataURL("image/png");
+    downloadLink.click();
+    downloadMessage.textContent = "Image PNG téléchargée.";
+  } catch (error) {
+    console.error("Échec de la création de l’image PNG du panneau Données.", error);
+    downloadMessage.textContent =
+      "Impossible de créer l’image PNG. Réessayez ou vérifiez la console pour plus de détails.";
+  } finally {
+    exportInProgress = false;
+    updateUsernameState(true);
+  }
 }
 
 function getInputError(input, amount) {
@@ -275,5 +368,13 @@ for (const tab of document.querySelectorAll('[role="tab"]')) {
     activateTab(tabs[nextIndex]);
   });
 }
+
+usernameInput.addEventListener("input", () => {
+  usernameHasBeenEdited = true;
+  downloadMessage.textContent = "";
+  updateUsernameState(true);
+});
+downloadButton.addEventListener("click", downloadDataPanelAsPng);
+updateUsernameState(false);
 
 renderDashboard();
